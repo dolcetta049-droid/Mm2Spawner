@@ -1,0 +1,270 @@
+-- Script: MM2 Unlocker GUI (Fixed Fade & Draggable)
+if _G.MM2UnlockerGUI then
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "MM2 Unlocker",
+        Text = "GUI is already running!",
+        Duration = 3
+    })
+    return
+end
+_G.MM2UnlockerGUI = true
+
+-- Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create Main GUI (Black/Grey Frame)
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MM2UnlockerGUI"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local function notify(title, text, duration)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = duration or 3
+    })
+end
+
+-- Main Frame (always visible, draggable)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 400, 0, 250)
+MainFrame.Position = UDim2.new(0.5, -200, 0.5, -125)
+MainFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MainFrame
+
+-- Draggable Title Bar
+local DragBar = Instance.new("Frame")
+DragBar.Size = UDim2.new(1, 0, 0, 30)
+DragBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+DragBar.BorderSizePixel = 0
+DragBar.Parent = MainFrame
+
+local DragCorner = Instance.new("UICorner")
+DragCorner.CornerRadius = UDim.new(0, 8)
+DragCorner.Parent = DragBar
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -60, 1, 0)
+TitleLabel.Position = UDim2.new(0, 10, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "MM2 Unlocker v1.0"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 16
+TitleLabel.Parent = DragBar
+
+-- Minimize Button
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 30, 1, 0)
+MinBtn.Position = UDim2.new(1, -60, 0, 0)
+MinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.TextSize = 20
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.AutoButtonColor = false
+MinBtn.Parent = DragBar
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 4)
+MinCorner.Parent = MinBtn
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 1, 0)
+CloseBtn.Position = UDim2.new(1, -30, 0, 0)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 20
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.AutoButtonColor = false
+CloseBtn.Parent = DragBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 4)
+CloseCorner.Parent = CloseBtn
+
+-- Dragging Logic
+local dragging = false
+local dragStart, startPos
+
+DragBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+
+DragBar.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- ========== CODE INPUT PANEL (will fade out) ==========
+local CodePanel = Instance.new("Frame")
+CodePanel.Name = "CodePanel"
+CodePanel.Size = UDim2.new(1, 0, 1, -30)
+CodePanel.Position = UDim2.new(0, 0, 0, 30)
+CodePanel.BackgroundTransparency = 0
+CodePanel.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+CodePanel.BorderSizePixel = 0
+CodePanel.Parent = MainFrame
+
+local CodeBox = Instance.new("TextBox")
+CodeBox.Size = UDim2.new(0, 200, 0, 30)
+CodeBox.Position = UDim2.new(0.5, -100, 0.5, -50)
+CodeBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+CodeBox.Text = ""
+CodeBox.PlaceholderText = "Enter Code..."
+CodeBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+CodeBox.Font = Enum.Font.Gotham
+CodeBox.TextSize = 14
+CodeBox.Parent = CodePanel
+
+local CodeBoxCorner = Instance.new("UICorner")
+CodeBoxCorner.CornerRadius = UDim.new(0, 4)
+CodeBoxCorner.Parent = CodeBox
+
+local SubmitBtn = Instance.new("TextButton")
+SubmitBtn.Size = UDim2.new(0, 100, 0, 30)
+SubmitBtn.Position = UDim2.new(0.5, -50, 0.5, 0)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+SubmitBtn.Text = "Submit"
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.Font = Enum.Font.GothamBold
+SubmitBtn.TextSize = 14
+SubmitBtn.Parent = CodePanel
+
+local SubmitCorner = Instance.new("UICorner")
+SubmitCorner.CornerRadius = UDim.new(0, 4)
+SubmitCorner.Parent = SubmitBtn
+
+-- ========== MAIN MENU PANEL (appears after code) ==========
+local MainMenuPanel = Instance.new("Frame")
+MainMenuPanel.Name = "MainMenuPanel"
+MainMenuPanel.Size = UDim2.new(1, 0, 1, -30)
+MainMenuPanel.Position = UDim2.new(0, 0, 0, 30)
+MainMenuPanel.BackgroundTransparency = 1
+MainMenuPanel.Visible = false
+MainMenuPanel.Parent = MainFrame
+
+local GodlyBtn = Instance.new("TextButton")
+GodlyBtn.Size = UDim2.new(0, 180, 0, 40)
+GodlyBtn.Position = UDim2.new(0.5, -190, 0.5, -20)
+GodlyBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+GodlyBtn.Text = "Spawn All MM2 Godlys"
+GodlyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+GodlyBtn.Font = Enum.Font.GothamBold
+GodlyBtn.TextSize = 14
+GodlyBtn.Parent = MainMenuPanel
+
+local GodlyCorner = Instance.new("UICorner")
+GodlyCorner.CornerRadius = UDim.new(0, 4)
+GodlyCorner.Parent = GodlyBtn
+
+local ChromaBtn = Instance.new("TextButton")
+ChromaBtn.Size = UDim2.new(0, 180, 0, 40)
+ChromaBtn.Position = UDim2.new(0.5, 10, 0.5, -20)
+ChromaBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+ChromaBtn.Text = "Spawn All Chromas"
+ChromaBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ChromaBtn.Font = Enum.Font.GothamBold
+ChromaBtn.TextSize = 14
+ChromaBtn.Parent = MainMenuPanel
+
+local ChromaCorner = Instance.new("UICorner")
+ChromaCorner.CornerRadius = UDim.new(0, 4)
+ChromaCorner.Parent = ChromaBtn
+
+-- ========== BUTTON ACTIONS ==========
+local function fadeOutCodePanel()
+    local tween = TweenService:Create(CodePanel, TweenInfo.new(0.5, Enum.EasingStyle.Linear), {BackgroundTransparency = 1})
+    tween:Play()
+    tween.Completed:Connect(function()
+        CodePanel.Visible = false
+        MainMenuPanel.Visible = true
+    end)
+end
+
+SubmitBtn.MouseButton1Click:Connect(function()
+    if CodeBox.Text == "DOLCETTA" then
+        notify("MM2 Unlocker", "Unlocked!", 2)
+        fadeOutCodePanel()
+    else
+        notify("MM2 Unlocker", "Error! Incorrect Code!", 3)
+    end
+end)
+
+MinBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+    _G.MM2UnlockerGUI = nil
+end)
+
+-- Godly weapons list (partial, you can add more)
+local godlyWeapons = {
+    "America", "Aurora", "Batwing", "BattleAxe", "Bioblade", "Blaster", "Boneblade",
+    "Candleflame", "Candy", "CandySwirl", "Chroma", "ChromaBringer", "ChromaDarkBringer",
+    "ChromaElderwoodBlade", "ChromaGemstone", "ChromaHeat", "ChromaLaser", "ChronaLightBringer",
+    "ChromaLogchopper", "ChromaLuger", "ChromaMarrow", "ChromaOldGlory", "ChromaSeer",
+    "ChromaShark", "ChromaSlugger", "ChromaSwirlyBlade", "ChromaTides", "ChromaVirtual",
+    "ChromaWeb", "Clockwork", "Corrupt", "DarkBringer", "Deathshard", "ElderwoodBlade",
+    "Eternal", "Eternalcane", "EternalIII", "EternalIV", "Flames", "Frostbite", "Frostsaber",
+    "Frostsaw", "Gemstone", "Ghostblade", "Gingerblade", "Gingerluger", "GreenLuger",
+    "HandSaw", "Hallowblade", "Hallowgun", "Hallowscreech", "Harvester", "Heat", "Iceblade",
+    "Icecracker", "Icewing", "Jinglegun", "Jinglegun2", "Jinglegun3", "Jinglegun4", "Laser",
+    "LightBringer", "Logchopper", "Luger", "Lugercane", "Marrow", "Nightblade", "OldGlory",
+    "OrangeSeer", "PaintedSeer", "Palm", "Pixel", "Pumpking", "PurpleSeer", "Rains",
+    "RedLuger", "RedSeer", "SantasGun", "SantasMage", "Saw", "Seer", "Shadow", "Shark",
+    "Slugger", "Snowflake", "Spider", "Splitter", "SwirlyBlade", "SwirlyGun", "Tides",
+    "TreeLuger", "Turbo", "Virtual", "Web", "WintersEdge", "Xmas"
+}
+
+local function spawnGodlys()
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if not backpack then return end
+    local count = 0
+    for _, name in ipairs(godlyWeapons) do
+        local tool = Instance.new("Tool")
+        tool.Name = name
+        tool.RequiresHandle = false
+        tool.CanBeDropped = false
+        tool.Parent = backpack
+        count = count + 1
+        task.wait()
+    end
+    notify("MM2 Unlocker", string.format("Spawned %d Godly weapons!", count), 4)
+end
+
+GodlyBtn.MouseButton1Click:Connect(spawnGodlys)
+ChromaBtn.MouseButton1Click:Connect(function()
+    notify("MM2 Unlocker", "Coming Soon!", 3)
+end)
+
+notify("MM2 Unlocker", "GUI Loaded. Enter code: DOLCETTA", 4)
